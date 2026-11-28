@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makkah Mart | Grocery Store</title>
+<style>
+:root{--green:#137a46;--dark:#173a2b;--light:#f4f8f5;--gold:#f5c451}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--light);color:#203229}
+header{background:var(--green);color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:1.6rem;font-weight:800}.tag{font-size:.9rem;opacity:.9}
+nav{display:flex;gap:12px;align-items:center}button{border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer}header button{background:white;color:var(--green)}
+main{max-width:1100px;margin:auto;padding:24px 16px}.hero{padding:24px;border-radius:18px;background:linear-gradient(110deg,#e0f2e7,#f6efd9);margin-bottom:20px}
+.hero h1{margin:0 0 8px;color:var(--dark)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input{flex:1;min-width:200px;padding:12px;border:1px solid #cbd9d0;border-radius:10px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.categories button{background:#e2eee6;color:var(--green)}.categories button.active{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.product{background:white;border-radius:14px;padding:14px;box-shadow:0 2px 10px #153d2a10}.product .emoji{font-size:42px;background:#f1f7f2;border-radius:12px;text-align:center;padding:18px}.product h3{margin:10px 0 4px}.product small{color:#64766b}.product .price{font-weight:800;margin:10px 0;color:var(--green)}.product button{width:100%}
+.panel{background:white;padding:18px;border-radius:14px;margin-top:20px}.panel h2{margin-top:0}.admin{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.admin input,.admin select{padding:10px;border:1px solid #ccd8d0;border-radius:8px}.cartline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eee}
+footer{text-align:center;padding:25px;color:#68796e}
+@media(max-width:520px){header{align-items:flex-start}.brand{font-size:1.3rem}.hero{padding:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header><div><div class="brand">🛒 MAKKAH MART</div><div class="tag">Your Daily Grocery Store</div></div><nav><button onclick="showCart()">Cart (<span id="count">0</span>)</button><button onclick="document.getElementById('admin').scrollIntoView({behavior:'smooth'})">Manage Products</button></nav></header>
+<main><section class="hero"><h1>Everyday groceries, made easy.</h1><p>Shop pantry essentials and household supplies in one place.</p></section>
+<div class="toolbar"><input id="search" placeholder="Search grocery products..." oninput="render()"><button onclick="showCart()">View Cart</button></div>
+<div class="categories" id="categories"></div><div class="grid" id="products"></div>
+<section class="panel" id="cartPanel" style="display:none"><h2>Your Cart</h2><div id="cartItems"></div><h3 id="total"></h3><button onclick="checkout()">Place Demo Order</button><button onclick="clearCart()" style="background:#68796e;margin-left:8px">Clear Cart</button></section>
+<section class="panel" id="admin"><h2>Manage Grocery Products</h2><p>Add products here; they are saved in this browser.</p><div class="admin"><input id="newName" placeholder="Product name"><input id="newPrice" type="number" min="0" placeholder="Price (PKR)"><input id="newEmoji" placeholder="Emoji e.g. 🛍️" value="🛍️"><select id="newCategory"><option>Staples</option><option>Rice & Pulses</option><option>Cooking Essentials</option><option>Snacks</option><option>Beverages</option><option>Personal Care</option><option>Home Cleaning</option></select><button onclick="addProduct()">Add Product</button></div><p><small>Demo only: inventory/cart data is stored locally in this browser.</small></p></section>
+</main><footer>MAKKAH MART · General Grocery & Household Essentials</footer>
+<script>
+const seed=[{name:"Wheat Flour (Atta)",price:180,emoji:"🌾",category:"Staples"},{name:"Sugar",price:160,emoji:"🧂",category:"Staples"},{name:"Rice",price:320,emoji:"🍚",category:"Rice & Pulses"},{name:"Lentils (Daal)",price:240,emoji:"🥣",category:"Rice & Pulses"},{name:"Cooking Oil",price:560,emoji:"🫙",category:"Cooking Essentials"},{name:"Ghee",price:650,emoji:"🧈",category:"Cooking Essentials"},{name:"Tea",price:450,emoji:"🍵",category:"Beverages"},{name:"Biscuits",price:120,emoji:"🍪",category:"Snacks"},{name:"Chips",price:100,emoji:"🥔",category:"Snacks"},{name:"Dishwashing Liquid",price:190,emoji:"🧴",category:"Home Cleaning"},{name:"Laundry Detergent",price:380,emoji:"🧼",category:"Home Cleaning"},{name:"Toothpaste",price:220,emoji:"🪥",category:"Personal Care"}];
+let products=JSON.parse(localStorage.getItem("mm_products")||"null")||seed;let cart={};let category="All";
+function save(){localStorage.setItem("mm_products",JSON.stringify(products))}
+function renderCats(){let cats=["All",...new Set(products.map(p=>p.category))];document.getElementById("categories").innerHTML=cats.map(c=>'<button class="'+(category===c?'active':'')+'" onclick="category='+JSON.stringify(c)+';render()">'+c+'</button>').join("")}
+function render(){renderCats();let q=document.getElementById("search").value.toLowerCase();let shown=products.filter(p=>(category==="All"||p.category===category)&&p.name.toLowerCase().includes(q));document.getElementById("products").innerHTML=shown.map((p,i)=>'<article class="product"><div class="emoji">'+p.emoji+'</div><h3>'+escapeHtml(p.name)+'</h3><small>'+p.category+'</small><div class="price">PKR '+Number(p.price).toLocaleString()+'</div><button onclick="addCart('+products.indexOf(p)+')">Add to Cart</button></article>').join("");updateCount()}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addCart(i){let p=products[i];cart[p.name]=(cart[p.name]||0)+1;updateCount()}
+function updateCount(){document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function showCart(){let panel=document.getElementById("cartPanel");panel.style.display="block";panel.scrollIntoView({behavior:"smooth"});let lines=Object.entries(cart);document.getElementById("cartItems").innerHTML=lines.length?lines.map(([name,n])=>{let p=products.find(x=>x.name===name);return '<div class="cartline"><span>'+escapeHtml(name)+' × '+n+'</span><span>PKR '+(p?p.price*n:0).toLocaleString()+'</span></div>'}).join(""):"Your cart is empty.";let total=lines.reduce((sum,[name,n])=>sum+(products.find(p=>p.name===name)?.price||0)*n,0);document.getElementById("total").textContent="Total: PKR "+total.toLocaleString()}
+function clearCart(){cart={};showCart();updateCount()}
+function checkout(){if(!Object.keys(cart).length){alert("Your cart is empty.");return}alert("Demo checkout only. Online order processing/payment is not connected yet.");}
+function addProduct(){let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value),emoji=document.getElementById("newEmoji").value.trim()||"🛍️",cat=document.getElementById("newCategory").value;if(!name||price<=0){alert("Enter a product name and valid price.");return}products.push({name,price,emoji,category:cat});save();document.getElementById("newName").value="";document.getElementById("newPrice").value="";render()}
+render();
+</script></body></html>
